@@ -4,11 +4,11 @@
 
 ## 运行环境
 
-抓取和官方快照需要 `requirements.txt` 中的依赖。已连接 cnhkmcp 的 Codex 环境可直接使用：
+抓取和官方快照需要 `requirements.txt` 中的依赖。如果已经为 cnhkmcp 配置了以下虚拟环境，请从仓库根目录运行这两条命令。
 
 ```bash
-/Users/spellbook/.codex/cnhkmcp-venv/bin/python scripts/knowledge/crawl_worldquant_forum.py
-/Users/spellbook/.codex/cnhkmcp-venv/bin/python scripts/knowledge/snapshot_brain_official_docs.py
+"$HOME/.codex/cnhkmcp-venv/bin/python" scripts/knowledge/crawl_worldquant_forum.py
+"$HOME/.codex/cnhkmcp-venv/bin/python" scripts/knowledge/snapshot_brain_official_docs.py
 ```
 
 若该环境路径不存在，应创建独立虚拟环境并安装 `scripts/knowledge/requirements.txt`，不要把凭据写入仓库。
