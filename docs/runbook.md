@@ -5,12 +5,7 @@ Service for ASR, RAG, LLM generation, and autosave. The Codex Skill, `bin/copilo
 double-click, and `启动会议助手.command` are control-plane entry points to the same App; none is an
 independent meeting runtime or Python `listen`/`serve`/`ask` pipeline.
 
-Immediate-use status: the supplied Debug App is usable on the current development Mac by opening it
-directly from the repository root. It launches from a private Debug runtime copy under Application
-Support so macOS does not need broad Desktop-folder access. This is a source-backed Debug workflow,
-not a distributable Release. The existing
-arm64-only minOS 14.2 archive remains ad-hoc signed, Gatekeeper rejects it, and its clean-machine
-smoke stops at `bundled service missing`; no signed/notarized clean-machine release is claimed.
+A fresh checkout requires a local Debug build, a Python environment and the model artifacts. The packaged Debug app works on the Mac where it was built. The existing arm64 archive is ad-hoc signed, fails Gatekeeper and stops at `bundled service missing` on a clean Mac.
 
 ## Source development (Debug only)
 
@@ -29,17 +24,20 @@ service source, Debug profile, artifact manifests, and only their declared runti
 Re-run the staging and local packaging scripts after changing service code, dependencies, the Debug
 profile, or selected model artifacts. Do not edit the staged copy by hand.
 
+Run from the repository root after building the app. Set `SOURCE_APP` to the absolute path of your Xcode Debug build. The backup directory must be on the same volume as the runtime.
+
 ```bash
-backup_root="$(mktemp -d "/Users/spellbook/.Trash/AI-Meeting-Copilot-restage.XXXXXX")"
+: "${SOURCE_APP:?Set SOURCE_APP to the built MeetingCopilot.app path}"
+backup_root="$(mktemp -d "$HOME/.Trash/AI-Meeting-Copilot-restage.XXXXXX")"
 python-service/.venv/bin/python -I -B scripts/dev/stage-local-debug-runtime.py \
-  --repository-root /Users/spellbook/Desktop/AI-Meeting-Copilot \
-  --destination "/Users/spellbook/Library/Application Support/AI Meeting Copilot/DebugRuntime" \
+  --repository-root "$PWD" \
+  --destination "$HOME/Library/Application Support/AI Meeting Copilot/DebugRuntime" \
   --backup-root "$backup_root"
 python-service/.venv/bin/python -I -B scripts/dev/package-local-debug-app.py \
-  --source-app /tmp/meeting-copilot-session-readiness/Build/Products/Debug/MeetingCopilot.app \
-  --repository-root /Users/spellbook/Desktop/AI-Meeting-Copilot \
-  --runtime-root "/Users/spellbook/Library/Application Support/AI Meeting Copilot/DebugRuntime" \
-  --delivery-directory /Users/spellbook/Desktop/AI-Meeting-Copilot \
+  --source-app "$SOURCE_APP" \
+  --repository-root "$PWD" \
+  --runtime-root "$HOME/Library/Application Support/AI Meeting Copilot/DebugRuntime" \
+  --delivery-directory "$PWD" \
   --backup-root "$backup_root"
 ```
 
@@ -103,7 +101,7 @@ they do not establish formal ASR quality, retrieval quality, or a real 1-2 secon
    wait. The App suggests text only; the user remains the speaker and sender.
 
 The current App is
-`/Users/spellbook/Desktop/AI-Meeting-Copilot/MeetingCopilot-Debug.app`.
+`MeetingCopilot-Debug.app`.
 
 ### Knowledge identity and startup
 

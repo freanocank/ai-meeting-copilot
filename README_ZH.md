@@ -7,21 +7,21 @@
 
 [English](README.md) | 中文
 
-**macOS 本地会议副驾驶。** 监听授权的会议音频，从 Markdown 知识库检索证据，在悬浮窗中实时显示回答建议——快速、私密、音视频不上传。当前版本不会自动发言或发送消息。
+这是一款在 Apple 芯片 Mac 上运行的会议助手。经参会方同意后，在应用中点 **Start** 开始转写。遇到问题时，助手会从你的 Markdown 笔记中查找相关段落，在悬浮窗里显示回答草稿。是否采用、如何回复由你决定。
 
-## 为什么选它
+**先看运行条件。** 目前提供源码，适用于 macOS 14.2 及以上版本。仓库不含可直接双击的 App 和本地模型。第一次从源码构建，请先看[开发环境说明](docs/runbook.md)和[已知限制](docs/limitations.md)。
 
-其他会议工具会把你的音频上传到云端。AI Meeting Copilot 不会。ASR 通过 whisper.cpp 本地运行，Embedding 通过 ONNX 本地运行。只有 LLM 调用会离开本机——而且你自带 API Key（DeepSeek / OpenAI 兼容接口均可）。原始音频从不落盘。
+**哪些内容会离开电脑？** 语音转写和笔记检索在本机运行。使用云端模型生成建议时，发送给服务商的提示可能包含转写文本和笔记片段。请先确认会议和资料的使用权限。
 
-## 立即使用
+## 已在本机配置好 Debug 版本
 
 1. 双击 `MeetingCopilot-Debug.app`、运行 `启动会议助手.command`，或对 Codex 说“启动会议助手”。
-2. 把 `.md` 知识资料放进 `我的知识库/`；每个子文件夹可以作为一个主题或项目子库。
+2. 把 Markdown 笔记放进 `我的知识库/`，按主题或项目建子目录。
 3. 在 App 内点击 **Start**——纪要自动保存到 `会议纪要/`。
 
 App、知识库和纪要目录必须保持同级。当前 App 是绑定本机源码和 Python 环境的 Debug 版本，不适合复制到其他 Mac。
 
-三种启动方式都只会打开或聚焦同一个 `MeetingCopilot-Debug.app`。Skill 和 `bin/copilot` 只是控制面的启动、检查与排障入口；它们不会另起 `listen`、`serve`、`ask`、Qdrant 或音频链路，也不会绕过 App 的 **Start** 操作自行录音。
+三种入口打开同一个应用。只有点 **Start** 才会开始采集音频。
 
 ## 目录速览
 
@@ -70,9 +70,7 @@ Python Service（唯一数据面运行时）
 ## 开发入口
 
 ```bash
-cd python-service
-uv sync --frozen --group dev
-uv run pytest                    # Python 全量测试
+(cd python-service && uv sync --frozen --group dev && uv run pytest)                    # Python 全量测试
 ```
 
 Swift Package 测试：
@@ -89,7 +87,7 @@ swift test --package-path native/Packages/MeetingCopilotKit
 - ASR + Embedding：全部本地（whisper.cpp / ONNX）
 - LLM：BYOK——你的 DeepSeek/OpenAI Key，你的账单
 - 会议纪要：本地自动保存，你完全控制
-- 凭据：Release 模式存 macOS Keychain
+- Debug 版读取本机明文密钥文件，文件位置和权限要求见[运行说明](docs/runbook.md)。
 
 ## 当前状态
 

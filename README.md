@@ -7,21 +7,21 @@
 
 English | [中文](README_ZH.md)
 
-**macOS-native meeting copilot.** Listens to authorized meeting audio, retrieves evidence from your local Markdown knowledge base, and displays suggestion drafts in an overlay — fast, private, and fully offline-capable. The current version does not auto-speak or send messages.
+AI Meeting Copilot transcribes authorized meetings on Apple silicon Macs, searches your Markdown notes and shows draft replies in an overlay. You decide what to say. The app never speaks or sends a reply for you.
 
-## Why
+**Starting from source?** This is a development build for macOS 14.2 or later. The checkout does not include a ready-to-run app or the local models. Read the [development runbook](docs/runbook.md) and [known limitations](docs/limitations.md) before setting it up.
 
-Every meeting tool uploads your audio to the cloud. AI Meeting Copilot doesn't. ASR runs locally via whisper.cpp. Embeddings run locally via ONNX. Only the LLM call leaves your machine — and you bring your own API key (DeepSeek, OpenAI-compatible). Raw audio never touches disk.
+**What leaves the Mac?** Speech recognition and retrieval run locally. When a hosted model drafts a reply, its prompt can include transcript excerpts and passages from your notes. Confirm you have permission to share that material with the provider.
 
-## Quick Start
+## Open a configured Debug build
 
 1. Double-click `MeetingCopilot-Debug.app`, run `启动会议助手.command`, or ask Codex to “start the meeting copilot.”
-2. Organize your Markdown knowledge files under `我的知识库/`; each subdirectory may represent a separate subject or project library.
+2. Put Markdown notes in `我的知识库/`. Use one subfolder per topic or project.
 3. Click **Start** in the app — minutes auto-save to `会议纪要/`.
 
 The app, knowledge base, and minutes directories must stay at the same level. The current Debug build is tied to your local source tree and Python environment; it is not portable to other Macs.
 
-All three launch paths open or focus the same `MeetingCopilot-Debug.app`. The Skill and `bin/copilot` are control-plane launch and diagnostic helpers; they do not run a separate `listen`, `serve`, `ask`, Qdrant, or audio pipeline, and they never start recording without the app's **Start** action.
+All three launchers open the same app. Audio capture begins only when you press **Start**.
 
 ## Directory Map
 
@@ -70,9 +70,7 @@ p95 suggestion latency target: ≤ 2 seconds from sentence end.
 ## Dev Quickstart
 
 ```bash
-cd python-service
-uv sync --frozen --group dev
-uv run pytest                    # full Python suite
+(cd python-service && uv sync --frozen --group dev && uv run pytest)                    # full Python suite
 ```
 
 Swift Package tests:
@@ -89,7 +87,7 @@ Full runbook: [`docs/runbook.md`](docs/runbook.md). Known limitations: [`docs/li
 - ASR + embeddings: fully local (whisper.cpp, ONNX)
 - LLM: BYOK — your DeepSeek/OpenAI key, your billing
 - Meeting minutes: auto-saved locally, under your control
-- Credentials: macOS Keychain (release mode)
+- The Debug build reads a local plaintext key file. See the [runbook](docs/runbook.md) for its location and required permissions.
 
 ## Status
 
